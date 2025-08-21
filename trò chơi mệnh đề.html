@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Trắc Nghiệm Toán Học Vui Nhộn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            width: 95%;
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option {
+            background-color: #e2e8f0;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .option-A, .option-B, .option-C, .option-D {
+            background-color: #e2e8f0;
+        }
+        .correct {
+            background-color: #a7f3d0 !important;
+            border-color: #34d399 !important;
+            animation: bounceIn 0.5s ease-out;
+        }
+        .wrong {
+            background-color: #fecaca !important;
+            border-color: #f87171 !important;
+            animation: shake 0.5s ease-out;
+        }
+        .disabled {
+            pointer-events: none;
+        }
+        .restart-button {
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .restart-button:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        .score-container {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .emoji {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .progress {
+            height: 100%;
+            background-color: #4ade80;
+            transition: width 0.4s ease;
+            border-radius: 5px;
+        }
+        .explanation-box {
+            background-color: #f0f9ff;
+            border-left: 5px solid #0ea5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-style: italic;
+            color: #334155;
+            animation: slideIn 0.5s ease-out;
+            display: none;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Keyframe animations */
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container mx-auto p-8 bg-white rounded-xl shadow-lg relative">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Trắc Nghiệm Vui Nhộn 🥳</h1>
+        
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div id="progress" class="progress"></div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="quiz-container" class="relative">
+            <div class="question-box p-6 bg-blue-100 rounded-lg shadow-md mb-6">
+                <!-- Flexbox container for question number and current score -->
+                <div class="flex justify-between items-center mb-2">
+                    <p id="question-number" class="text-lg font-semibold text-blue-800">Câu hỏi 1:</p>
+                    <p id="current-score" class="text-lg font-semibold text-blue-800">Điểm: 0</p>
+                </div>
+                <div id="question" class="text-xl font-bold text-gray-800"></div>
+            </div>
+            
+            <div id="options-container" class="space-y-4">
+                <div id="option-A" class="option option-A">A. </div>
+                <div id="option-B" class="option option-B">B. </div>
+                <div id="option-C" class="option option-C">C. </div>
+                <div id="option-D" class="option option-D">D. </div>
+            </div>
+
+            <!-- Explanation Box -->
+            <div id="explanation-box" class="explanation-box">
+                <p id="explanation-text" class="text-sm"></p>
+            </div>
+            
+            <button id="next-button" class="restart-button w-full mt-6 hidden">Câu tiếp theo</button>
+        </div>
+
+        <!-- End Game Screen -->
+        <div id="end-screen" class="text-center p-6 hidden">
+            <p class="emoji">🎉</p>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Kết Thúc!</h2>
+            <p id="score-text" class="score-container text-green-600 mb-6"></p>
+            <button id="restart-button" class="restart-button">Chơi lại</button>
+        </div>
+    </div>
+
+    <!-- MathJax Configuration and Script -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+        },
+        options: {
+          renderActions: {
+            addMenu: []
+          }
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        const originalQuestions = [
+            {
+                question: 'Phát biểu nào sau đây là một mệnh đề?',
+                options: {
+                    A: 'Mùa thu Hà Nội đẹp quá!',
+                    B: 'Bạn có đi học không?',
+                    C: 'Đề thi môn Toán khó quá!',
+                    D: 'Hà Nội là thủ đô của Việt Nam.'
+                },
+                answer: 'D',
+                explanation: 'Mệnh đề là một câu khẳng định có thể xác định được tính đúng hoặc sai. "Hà Nội là thủ đô của Việt Nam" là một câu khẳng định đúng, do đó nó là một mệnh đề.'
+            },
+            {
+                question: 'Cho các phát biểu sau đây: <br> 1. "17 là số nguyên tố" <br> 2. "Tam giác vuông có một đường trung tuyến bằng nửa cạnh huyền" <br> 3. "Các em C14 hãy cố gắng học tập thật tốt nhé !" <br> 4. "Mọi hình chữ nhật đều nội tiếp được đường tròn" <br> Hỏi có bao nhiêu phát biểu là một mệnh đề?',
+                options: {
+                    A: '4',
+                    B: '3',
+                    C: '2',
+                    D: '1'
+                },
+                answer: 'B',
+                explanation: 'Phát biểu 1, 2 và 4 là các câu khẳng định đúng hoặc sai, nên chúng là mệnh đề. Phát biểu 3 là một câu cảm thán, không phải là mệnh đề.'
+            },
+            {
+                question: 'Câu nào trong các câu sau không phải là mệnh đề?',
+                options: {
+                    A: '$\\pi$ có phải là một số vô tỷ không?',
+                    B: '$2+2=5$.',
+                    C: '$\\sqrt{2}$ là một số hữu tỷ.',
+                    D: '$\\frac{4}{2}=2$.'
+                },
+                answer: 'A',
+                explanation: 'Mệnh đề là một câu khẳng định. Câu "$\\pi$ có phải là một số vô tỷ không?" là một câu hỏi, không phải là một câu khẳng định, nên nó không phải là mệnh đề.'
+            },
+            {
+                question: 'Trong các câu sau, câu nào không phải là mệnh đề?',
+                options: {
+                    A: 'Buồn ngủ quá!',
+                    B: 'Hình thoi có hai đường chéo vuông góc với nhau.',
+                    C: '8 là số chính phương.',
+                    D: 'Băng Cốc là thủ đô của Mianma.'
+                },
+                answer: 'A',
+                explanation: '"Buồn ngủ quá!" là một câu cảm thán. Mệnh đề là một câu khẳng định. Vì vậy, câu này không phải là mệnh đề.'
+            },
+            {
+                question: 'Trong các câu sau, có bao nhiêu câu là mệnh đề? <br> a) Hãy đi nhanh lên! <br> b) Hà Nội là thủ đô của Việt Nam. <br> c) $5+7+4=15$. <br> d) Năm $2018$ là năm nhuận.',
+                options: {
+                    A: '4',
+                    B: '3',
+                    C: '1',
+                    D: '2'
+                },
+                answer: 'B',
+                explanation: 'Câu b, c, d là các câu khẳng định đúng hoặc sai. Câu a là một câu cầu khiến, không phải là mệnh đề. Vậy có 3 mệnh đề.'
+            },
+            {
+                question: 'Trong các câu sau, câu nào là mệnh đề?',
+                options: {
+                    A: 'Đi ngủ đi!',
+                    B: 'Trung Quốc là nước đông dân nhất thế giới.',
+                    C: 'Bạn học trường nào?',
+                    D: 'Không được làm việc riêng trong giờ học.'
+                },
+                answer: 'B',
+                explanation: '"Trung Quốc là nước đông dân nhất thế giới." là một câu khẳng định có thể kiểm tra tính đúng sai. Do đó, đây là một mệnh đề.'
+            },
+            {
+                question: 'Mệnh đề $\\forall x\\in \\mathbb{R},{{x}^{2}}-2+a>0$ với $a$ là số thực cho trước. Tìm $a$ để mệnh đề đúng.',
+                options: {
+                    A: '$a\\le 2$',
+                    B: '$a<2$',
+                    C: '$a=2$',
+                    D: '$a\\ge 2$'
+                },
+                answer: 'D',
+                explanation: 'Để ${{x}^{2}}-2+a>0$ đúng với mọi $x\\in \\mathbb{R}$, ta cần ${{x}^{2}} > 2-a$. Giá trị nhỏ nhất của ${{x}^{2}}$ là 0, nên ta phải có $0 > 2-a \\Rightarrow a > 2$. Tuy nhiên, để mệnh đề đúng cho mọi $x$, ta cần $2-a$ phải nhỏ hơn hoặc bằng 0, tức là $2-a \\le 0 \\Rightarrow a \\ge 2$.'
+            },
+            {
+                question: 'Với giá trị nào của $x$ thì "${{x}^{2}}-1=0,x\\in \\mathbb{N}$" là mệnh đề đúng.',
+                options: {
+                    A: '$x=1$',
+                    B: '$x=-1$',
+                    C: '$x=\\pm 1$',
+                    D: '$x=0$'
+                },
+                answer: 'A',
+                explanation: 'Phương trình ${{x}^{2}}-1=0$ có hai nghiệm là $x=1$ và $x=-1$. Vì tập xác định là $x\\in \\mathbb{N}$ (tập hợp các số tự nhiên) nên chỉ có $x=1$ thỏa mãn.'
+            },
+            {
+                question: 'Chọn mệnh đề đúng trong các mệnh đề sau.',
+                options: {
+                    A: '$\\forall x\\in \\mathbb{R}$ sao cho $x+1>x$.',
+                    B: '$\\forall x\\in \\mathbb{R}$ sao cho $\\left| x \\right|=x$.',
+                    C: '$\\exists x\\in \\mathbb{R}$ sao cho $x-3={{x}^{2}}$.',
+                },
+                answer: 'A',
+                explanation: 'Mệnh đề A: $x+1>x$ luôn đúng với mọi $x\\in \\mathbb{R}$ vì $1>0$. Mệnh đề B sai khi $x$ là số âm. Mệnh đề C: phương trình $x^2-x+3=0$ có delta $<0$ nên vô nghiệm.'
+            },
+            {
+                question: 'Trong các mệnh đề sau, mệnh đề nào đúng?',
+                options: {
+                    A: '$6\\sqrt{2}$ là số hữu tỷ.',
+                    B: 'Phương trình ${{x}^{2}}+7x-2=0$ có $2$ nghiệm trái dấu.',
+                    C: '$17$ là số chẵn.',
+                    D: 'Phương trình ${{x}^{2}}+x+7=0$ có nghiệm.'
+                },
+                answer: 'B',
+                explanation: 'Mệnh đề B là đúng vì phương trình bậc hai có $a=1$ và $c=-2$, có tích $a.c = -2 < 0$. Do đó, phương trình có 2 nghiệm trái dấu.'
+            },
+            {
+                question: 'Trong các câu sau, câu nào là mệnh đề đúng?',
+                options: {
+                    A: 'Nếu $a\\ge b$ thì ${{a}^{2}}\\ge {{b}^{2}}$.',
+                    B: 'Nếu $a$ chia hết cho $9$ thì $a$ chia hết cho $3$.',
+                    C: 'Nếu em chăm chỉ thì em thành công.',
+                    D: 'Nếu một tam giác có một góc bằng $60{}^\\circ$ thì tam giác đó đều.'
+                },
+                answer: 'B',
+                explanation: 'Nếu một số chia hết cho 9 thì nó cũng chia hết cho 3 (vì 9 chia hết cho 3). Mệnh đề A sai (ví dụ $a=1, b=-2$), C không phải mệnh đề toán học, D sai (ví dụ tam giác vuông có một góc 60 độ).'
+            }
+        ];
+
+        let questions = [...originalQuestions];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = questions.length;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const endScreen = document.getElementById('end-screen');
+        const questionNumberEl = document.getElementById('question-number');
+        const currentScoreEl = document.getElementById('current-score');
+        const questionEl = document.getElementById('question');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const restartButton = document.getElementById('restart-button');
+        const scoreText = document.getElementById('score-text');
+        const explanationBox = document.getElementById('explanation-box');
+        const explanationText = document.getElementById('explanation-text');
+        
+        let audioContext;
+
+        function playCorrectSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 440;
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function playWrongSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'triangle';
+            oscillator.frequency.value = 220;
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        const progressEl = document.getElementById('progress');
+
+        // Hàm xáo trộn câu hỏi
+        function shuffleQuestions() {
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+        }
+        
+        // Hàm hiển thị câu hỏi và các lựa chọn
+        function showQuestion() {
+            const q = questions[currentQuestionIndex];
+            questionNumberEl.textContent = `Câu hỏi ${currentQuestionIndex + 1}:`;
+            currentScoreEl.textContent = `Điểm: ${score}`;
+            questionEl.innerHTML = q.question;
+            
+            optionsContainer.innerHTML = '';
+            
+            for (const key in q.options) {
+                const optionDiv = document.createElement('div');
+                optionDiv.id = `option-${key}`;
+                optionDiv.className = `option option-${key}`;
+                optionDiv.innerHTML = `${key}. ${q.options[key]}`;
+                optionDiv.onclick = () => checkAnswer(optionDiv, key);
+                optionsContainer.appendChild(optionDiv);
+            }
+            
+            if (window.MathJax) {
+                window.MathJax.typesetPromise().catch(err => console.log(err.message));
+            }
+            
+            // Ẩn hộp giải thích khi chuyển sang câu hỏi mới
+            explanationBox.style.display = 'none';
+
+            nextButton.style.display = 'none';
+        }
+        
+        // Hàm kiểm tra đáp án
+        function checkAnswer(selectedOption, selectedKey) {
+            const q = questions[currentQuestionIndex];
+            const allOptions = document.querySelectorAll('.option');
+            
+            allOptions.forEach(option => option.classList.add('disabled'));
+
+            if (selectedKey === q.answer) {
+                selectedOption.classList.add('correct');
+                score++;
+                playCorrectSound();
+                currentScoreEl.textContent = `Điểm: ${score}`;
+            } else {
+                selectedOption.classList.add('wrong');
+                const correctOption = document.getElementById(`option-${q.answer}`);
+                if (correctOption) {
+                    correctOption.classList.add('correct');
+                }
+                playWrongSound();
+                
+                // Hiển thị và điền nội dung giải thích
+                explanationText.innerHTML = q.explanation;
+                explanationBox.style.display = 'block';
+
+                // Yêu cầu MathJax render lại nội dung trong hộp giải thích
+                if (window.MathJax) {
+                    window.MathJax.typesetPromise([explanationBox]).catch(err => console.log(err.message));
+                }
+            }
+
+            nextButton.style.display = 'block';
+        }
+
+        // Hàm cập nhật tiến độ
+        function updateProgress() {
+            const progress = ((currentQuestionIndex) / totalQuestions) * 100;
+            progressEl.style.width = `${progress}%`;
+        }
+
+        // Hàm chuyển sang câu hỏi tiếp theo
+        function nextQuestion() {
+            currentQuestionIndex++;
+            updateProgress();
+            if (currentQuestionIndex < totalQuestions) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // Hàm hiển thị màn hình kết thúc
+        function showEndScreen() {
+            quizContainer.style.display = 'none';
+            endScreen.style.display = 'block';
+            scoreText.innerHTML = `Bạn đã trả lời đúng ${score} / ${totalQuestions} câu.`;
+        }
+
+        // Hàm khởi động lại trò chơi
+        function restartGame() {
+            questions = [...originalQuestions]; // Reset questions array to original
+            shuffleQuestions(); // Shuffle the questions for a new game
+            currentQuestionIndex = 0;
+            score = 0;
+            updateProgress();
+            endScreen.style.display = 'none';
+            quizContainer.style.display = 'block';
+            showQuestion();
+        }
+
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartGame);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            shuffleQuestions();
+            showQuestion();
+        });
+    </script>
+</body>
+</html>
